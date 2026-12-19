@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Unit Tests
+        run: |
+          xcodebuild -project Cutlo.xcodeproj \
+            -scheme CutloTests \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath build-test \
+            CODE_SIGNING_ALLOWED=NO \
+            build-for-testing
+
+      - name: Run Unit Tests
+        run: |
+          (cd /tmp && xcrun xctest "$GITHUB_WORKSPACE/build-test/Build/Products/Debug/CutloTests.xctest")
+
+      - name: Build Release App (Universal)
+        run: |
+          xcodebuild -project Cutlo.xcodeproj \
+            -scheme Cutlo \
+            -configuration Release \
+            -destination 'platform=macOS,arch=arm64' \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build

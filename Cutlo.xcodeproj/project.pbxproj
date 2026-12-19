@@ -1,0 +1,504 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		067346D61C6FF0E970A7E75F /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 194C7D27AAD770D4DDF9305D /* ServiceManagement.framework */; };
+		200D761A517C007249DC9315 /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 194C7D27AAD770D4DDF9305D /* ServiceManagement.framework */; };
+		25BF09AC12F0B51F62A225C2 /* CaptureOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F38F8D8C98DE622A66D1208 /* CaptureOverlayController.swift */; };
+		319C6D2DECBB419781AAF5BD /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 92DE374647D36D6708C01A7C /* Cocoa.framework */; };
+		330DD9FC1B11FC24DF70D267 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB4005C95DF20D8A8E47FE6E /* UniformTypeIdentifiers.framework */; };
+		3597A99B878AB9EE083C1BDF /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1288457D86BF704E1824DD6 /* HotkeyManager.swift */; };
+		4340559DD3961D33F62C0FF4 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4233375EEEEB34FB237EB39F /* ApplicationServices.framework */; };
+		449A238244B23BC2ED0FC500 /* AnnotationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89FD66101780252C22454656 /* AnnotationModel.swift */; };
+		460E32914447A9F8E53D1514 /* CaptureToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028CDEEDB0EEAE1CB5BC57F5 /* CaptureToolbarView.swift */; };
+		4D46A742486A8B289A1C24B3 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 154F0DB58977B9A7C4AF4751 /* Carbon.framework */; };
+		53C1F2113DEE79EF7A071F21 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 154F0DB58977B9A7C4AF4751 /* Carbon.framework */; };
+		93ABE6BC3EE19E154EF4390C /* AntiAIRedactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6240B3E1C62325888ACA0058 /* AntiAIRedactor.swift */; };
+		9535F7F035668ECB00BAE4FF /* CutloTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 987DFDD7FA9DCE18227EA44E /* CutloTests.swift */; };
+		9770CCB1660BA5F26A4AE011 /* ScreenCaptureKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7B7580AAE1C13F01C09EEF5D /* ScreenCaptureKit.framework */; };
+		9AF5D9190EA3A505E05C150D /* ScreenCapturer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B61B7355AF57A8F32FEADB /* ScreenCapturer.swift */; };
+		A84C2BB69BC30FFCD27AB72C /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 387B026D77B2266B5994717D /* Vision.framework */; };
+		AF0433A9581A6F1407D883F2 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB4005C95DF20D8A8E47FE6E /* UniformTypeIdentifiers.framework */; };
+		B2CD8333345077DF329307AF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC3FD108DF203D34E83686E9 /* AppDelegate.swift */; };
+		B36BCA61A65A3241231752C3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 435651113CE74FCA536C44B9 /* Assets.xcassets */; };
+		B39AB53357648AC63B5B3F65 /* CaptureToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028CDEEDB0EEAE1CB5BC57F5 /* CaptureToolbarView.swift */; };
+		B539574C8D1C9F2CCB34D99C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC3FD108DF203D34E83686E9 /* AppDelegate.swift */; };
+		B695EFE31EBBD84B58BCD277 /* ScreenCapturer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B61B7355AF57A8F32FEADB /* ScreenCapturer.swift */; };
+		B8339702FA301B1A717D4DA4 /* AntiAIRedactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6240B3E1C62325888ACA0058 /* AntiAIRedactor.swift */; };
+		C4154393C7488CED9EBD2A16 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 228506A0272C0C02A842F380 /* Security.framework */; };
+		D0C6AA139DD577E836D6DECD /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 228506A0272C0C02A842F380 /* Security.framework */; };
+		DAF85E1406BDF54FFFAD16B3 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 92DE374647D36D6708C01A7C /* Cocoa.framework */; };
+		E159F99165DC9EB9F1F2361B /* ScreenCaptureKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7B7580AAE1C13F01C09EEF5D /* ScreenCaptureKit.framework */; };
+		E52716F80DEE0818DB4ECF14 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4233375EEEEB34FB237EB39F /* ApplicationServices.framework */; };
+		F33EDD34BA283957D01C2189 /* AnnotationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89FD66101780252C22454656 /* AnnotationModel.swift */; };
+		F98A37F9D37D00695860022E /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1288457D86BF704E1824DD6 /* HotkeyManager.swift */; };
+		FE65232DEE44AE75F30E0216 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4CFC4D14329FA095C00949 /* main.swift */; };
+		FE8B37EB2D2DD4851BE4638A /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 387B026D77B2266B5994717D /* Vision.framework */; };
+		FF98D634C2D1C19AAD65EE01 /* CaptureOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F38F8D8C98DE622A66D1208 /* CaptureOverlayController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		028CDEEDB0EEAE1CB5BC57F5 /* CaptureToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureToolbarView.swift; sourceTree = "<group>"; };
+		154F0DB58977B9A7C4AF4751 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		194C7D27AAD770D4DDF9305D /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		1A219D0A2A386E36C29B90E3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1AE7FE3C522D3923432F470E /* Cutlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cutlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		228506A0272C0C02A842F380 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		2F38F8D8C98DE622A66D1208 /* CaptureOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureOverlayController.swift; sourceTree = "<group>"; };
+		387B026D77B2266B5994717D /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
+		4233375EEEEB34FB237EB39F /* ApplicationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ApplicationServices.framework; path = System/Library/Frameworks/ApplicationServices.framework; sourceTree = SDKROOT; };
+		435651113CE74FCA536C44B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6240B3E1C62325888ACA0058 /* AntiAIRedactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntiAIRedactor.swift; sourceTree = "<group>"; };
+		72B61B7355AF57A8F32FEADB /* ScreenCapturer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCapturer.swift; sourceTree = "<group>"; };
+		7B7580AAE1C13F01C09EEF5D /* ScreenCaptureKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ScreenCaptureKit.framework; path = System/Library/Frameworks/ScreenCaptureKit.framework; sourceTree = SDKROOT; };
+		89FD66101780252C22454656 /* AnnotationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationModel.swift; sourceTree = "<group>"; };
+		92DE374647D36D6708C01A7C /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		93DA80BB43730F3D4C53CA20 /* Cutlo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cutlo.entitlements; sourceTree = "<group>"; };
+		987DFDD7FA9DCE18227EA44E /* CutloTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CutloTests.swift; sourceTree = "<group>"; };
+		AE4CFC4D14329FA095C00949 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		B1288457D86BF704E1824DD6 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		CB4005C95DF20D8A8E47FE6E /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		D683BAA52E72240EBDF7C65E /* CutloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CutloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC3FD108DF203D34E83686E9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		03EF314CD8D6583CE15776C0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				319C6D2DECBB419781AAF5BD /* Cocoa.framework in Frameworks */,
+				53C1F2113DEE79EF7A071F21 /* Carbon.framework in Frameworks */,
+				E159F99165DC9EB9F1F2361B /* ScreenCaptureKit.framework in Frameworks */,
+				FE8B37EB2D2DD4851BE4638A /* Vision.framework in Frameworks */,
+				C4154393C7488CED9EBD2A16 /* Security.framework in Frameworks */,
+				200D761A517C007249DC9315 /* ServiceManagement.framework in Frameworks */,
+				4340559DD3961D33F62C0FF4 /* ApplicationServices.framework in Frameworks */,
+				330DD9FC1B11FC24DF70D267 /* UniformTypeIdentifiers.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5DF83215C6DA639EFD8688B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DAF85E1406BDF54FFFAD16B3 /* Cocoa.framework in Frameworks */,
+				4D46A742486A8B289A1C24B3 /* Carbon.framework in Frameworks */,
+				9770CCB1660BA5F26A4AE011 /* ScreenCaptureKit.framework in Frameworks */,
+				A84C2BB69BC30FFCD27AB72C /* Vision.framework in Frameworks */,
+				D0C6AA139DD577E836D6DECD /* Security.framework in Frameworks */,
+				067346D61C6FF0E970A7E75F /* ServiceManagement.framework in Frameworks */,
+				E52716F80DEE0818DB4ECF14 /* ApplicationServices.framework in Frameworks */,
+				AF0433A9581A6F1407D883F2 /* UniformTypeIdentifiers.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5FD1C5F914E3A41FA56EC8FE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1AE7FE3C522D3923432F470E /* Cutlo.app */,
+				D683BAA52E72240EBDF7C65E /* CutloTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D19EDA5C20A03F2FB3E27613 /* Cutlo */ = {
+			isa = PBXGroup;
+			children = (
+				89FD66101780252C22454656 /* AnnotationModel.swift */,
+				6240B3E1C62325888ACA0058 /* AntiAIRedactor.swift */,
+				EC3FD108DF203D34E83686E9 /* AppDelegate.swift */,
+				435651113CE74FCA536C44B9 /* Assets.xcassets */,
+				2F38F8D8C98DE622A66D1208 /* CaptureOverlayController.swift */,
+				028CDEEDB0EEAE1CB5BC57F5 /* CaptureToolbarView.swift */,
+				93DA80BB43730F3D4C53CA20 /* Cutlo.entitlements */,
+				B1288457D86BF704E1824DD6 /* HotkeyManager.swift */,
+				1A219D0A2A386E36C29B90E3 /* Info.plist */,
+				AE4CFC4D14329FA095C00949 /* main.swift */,
+				72B61B7355AF57A8F32FEADB /* ScreenCapturer.swift */,
+			);
+			path = Cutlo;
+			sourceTree = "<group>";
+		};
+		D53EF421214506259FC5E8E9 = {
+			isa = PBXGroup;
+			children = (
+				D19EDA5C20A03F2FB3E27613 /* Cutlo */,
+				D914DDAA7FFC43B826798B8A /* CutloTests */,
+				E4CF1BBEB78238E4CC65731F /* Frameworks */,
+				5FD1C5F914E3A41FA56EC8FE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D914DDAA7FFC43B826798B8A /* CutloTests */ = {
+			isa = PBXGroup;
+			children = (
+				987DFDD7FA9DCE18227EA44E /* CutloTests.swift */,
+			);
+			path = CutloTests;
+			sourceTree = "<group>";
+		};
+		E4CF1BBEB78238E4CC65731F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				4233375EEEEB34FB237EB39F /* ApplicationServices.framework */,
+				154F0DB58977B9A7C4AF4751 /* Carbon.framework */,
+				92DE374647D36D6708C01A7C /* Cocoa.framework */,
+				7B7580AAE1C13F01C09EEF5D /* ScreenCaptureKit.framework */,
+				228506A0272C0C02A842F380 /* Security.framework */,
+				194C7D27AAD770D4DDF9305D /* ServiceManagement.framework */,
+				CB4005C95DF20D8A8E47FE6E /* UniformTypeIdentifiers.framework */,
+				387B026D77B2266B5994717D /* Vision.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5521DC941BD78BF883AE629E /* Cutlo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 80C33A259DC841226605009A /* Build configuration list for PBXNativeTarget "Cutlo" */;
+			buildPhases = (
+				12447A1C19B7F218F928961B /* Sources */,
+				1EEE05A5A6354272436FCF94 /* Resources */,
+				F5DF83215C6DA639EFD8688B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Cutlo;
+			packageProductDependencies = (
+			);
+			productName = Cutlo;
+			productReference = 1AE7FE3C522D3923432F470E /* Cutlo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9477C0F688C527D27E71CA3B /* CutloTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A581EB4C98E7EFB70EC0DED0 /* Build configuration list for PBXNativeTarget "CutloTests" */;
+			buildPhases = (
+				28E2583420D4C9C56680FAF6 /* Sources */,
+				03EF314CD8D6583CE15776C0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CutloTests;
+			packageProductDependencies = (
+			);
+			productName = CutloTests;
+			productReference = D683BAA52E72240EBDF7C65E /* CutloTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		478E9EF433DB71B1E073B153 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					5521DC941BD78BF883AE629E = {
+						DevelopmentTeam = "";
+					};
+					9477C0F688C527D27E71CA3B = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 14C80051470CDABC79C53519 /* Build configuration list for PBXProject "Cutlo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D53EF421214506259FC5E8E9;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5FD1C5F914E3A41FA56EC8FE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5521DC941BD78BF883AE629E /* Cutlo */,
+				9477C0F688C527D27E71CA3B /* CutloTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1EEE05A5A6354272436FCF94 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B36BCA61A65A3241231752C3 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		12447A1C19B7F218F928961B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F33EDD34BA283957D01C2189 /* AnnotationModel.swift in Sources */,
+				93ABE6BC3EE19E154EF4390C /* AntiAIRedactor.swift in Sources */,
+				B2CD8333345077DF329307AF /* AppDelegate.swift in Sources */,
+				FF98D634C2D1C19AAD65EE01 /* CaptureOverlayController.swift in Sources */,
+				B39AB53357648AC63B5B3F65 /* CaptureToolbarView.swift in Sources */,
+				F98A37F9D37D00695860022E /* HotkeyManager.swift in Sources */,
+				9AF5D9190EA3A505E05C150D /* ScreenCapturer.swift in Sources */,
+				FE65232DEE44AE75F30E0216 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		28E2583420D4C9C56680FAF6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				449A238244B23BC2ED0FC500 /* AnnotationModel.swift in Sources */,
+				B8339702FA301B1A717D4DA4 /* AntiAIRedactor.swift in Sources */,
+				B539574C8D1C9F2CCB34D99C /* AppDelegate.swift in Sources */,
+				25BF09AC12F0B51F62A225C2 /* CaptureOverlayController.swift in Sources */,
+				460E32914447A9F8E53D1514 /* CaptureToolbarView.swift in Sources */,
+				9535F7F035668ECB00BAE4FF /* CutloTests.swift in Sources */,
+				3597A99B878AB9EE083C1BDF /* HotkeyManager.swift in Sources */,
+				B695EFE31EBBD84B58BCD277 /* ScreenCapturer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		065EB59E517371A67D0930BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Cutlo/Cutlo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Cutlo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kianuni.cutlo;
+				PRODUCT_NAME = Cutlo;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		1A3D4D34F5E000177A96A3F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Cutlo/Cutlo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Cutlo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kianuni.cutlo;
+				PRODUCT_NAME = Cutlo;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		6F3CFE08DA7C533513DAC01B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+		739817A80C7D9F436D787BB7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Cutlo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.kianuni.cutlo.tests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		94FC21E0A9FCAA2D363CC67A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Cutlo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.kianuni.cutlo.tests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		B5D5B520E056E1790E314327 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		14C80051470CDABC79C53519 /* Build configuration list for PBXProject "Cutlo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B5D5B520E056E1790E314327 /* Debug */,
+				6F3CFE08DA7C533513DAC01B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		80C33A259DC841226605009A /* Build configuration list for PBXNativeTarget "Cutlo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A3D4D34F5E000177A96A3F5 /* Debug */,
+				065EB59E517371A67D0930BB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A581EB4C98E7EFB70EC0DED0 /* Build configuration list for PBXNativeTarget "CutloTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				739817A80C7D9F436D787BB7 /* Debug */,
+				94FC21E0A9FCAA2D363CC67A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 478E9EF433DB71B1E073B153 /* Project object */;
+}
