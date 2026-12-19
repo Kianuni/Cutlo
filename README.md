@@ -102,6 +102,21 @@ codesign -d --entitlements - /Applications/Cutlo.app
 
 ---
 
+## 🔗 同作者苹果生态与离线隐私矩阵 / More by Kianuni
+
+| 项目 / Project | 平台 / Platform | 定位与简介 / Overview |
+| :--- | :--- | :--- |
+| **[Lokey](https://lokeyink.com/)** | `iOS / iPadOS` | 1:1 原生手感的物理零联网中文输入法，支持 26 键全拼与一笔滑行、原生双行九宫格 9 键及四大双拼，只读 `mmap` 挂载离线语法增强大词库（[App Store](https://apps.apple.com/app/lokey/id6837653938) · [`Lokey-Audit`](https://github.com/Kianuni/Lokey-Audit) · [`lokey-frost-pack`](https://github.com/Kianuni/lokey-frost-pack) · [Pack Studio](https://studio.lokeyink.com/)） |
+| **[Lovox](https://lovoxapp.com/)** | `iPhone` | 独立纯端侧离线语音输入与智能文字整理，搭载专属 0.6B 端侧本地模型与操作按钮免跳转速记（[App Store](https://apps.apple.com/app/id6846698382)） |
+| **[AppleLens](https://github.com/Kianuni/AppleLens)** | `macOS 14.0+` | 零 MitM、纯只读的 macOS 原生 Apple 智能三态雷达、USB 真机排障台、分流探针与透明报告解读套件 |
+| **[AppleFlow](https://github.com/Kianuni/AppleFlow)** | `Surge / Mihomo / Loon / Stash / Sing-box / QX` | 零 MitM 的 Apple 智能、PCC 相册消除与中文 Siri 极简分流规则集及在线配置体检台 |
+| **[Erosion-CN](https://github.com/Kianuni/Erosion-CN)** | `iOS / iPadOS` | 防白苹果安全加固版 `MobileGestalt` 与系统配置工具箱（中英双语，支持双金库一键还原） |
+| **[WQGuard](https://github.com/Kianuni/WQGuard)** | `iOS / macOS CLI` | 100% 只读开源沙盒越权检测、侧载 IPA 静态审查与固件 CVE 防护工具 |
+| **[Enkard](https://github.com/Kianuni/Enkard)** | `iOS` | 纯离线、零云同步、绑定 Apple Secure Enclave 硬件安全芯片的 iPhone 私人卡包 |
+| **[Camlo · 开幕](https://github.com/Kianuni/Camlo)** | `iOS / iPadOS 26–27` | 免电脑、免越狱一键应用上滑解锁变身、裸眼 3D 与动态锁屏壁纸 |
+
+---
+
 ## 开源协议 / License
 
 本项目基于 [MIT License](LICENSE) 开源。
