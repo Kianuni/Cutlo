@@ -40,7 +40,7 @@ enum AntiAIRedactor {
         within clampBounds: NSRect,
         isAutoDetected: Bool
     ) -> NSRect {
-        guard rect.width > 1, rect.height > 1 else { return rect }
+        guard rect.width > 0, rect.height > 0 else { return rect }
 
         let vPad: CGFloat = isAutoDetected
             ? max(4.0, min(7.0, rect.height * 0.28))
@@ -71,6 +71,12 @@ enum AntiAIRedactor {
 
     // MARK: - Zero-Information CSPRNG Mosaic
 
+    private struct RGB {
+        var r: CGFloat
+        var g: CGFloat
+        var b: CGFloat
+    }
+
     /// Generates an irreversible mosaic `CGImage` for `rect` (in `sourceViewBounds` bottom-left coords).
     static func bakeZeroInfoMosaic(
         rect: NSRect,
@@ -79,23 +85,25 @@ enum AntiAIRedactor {
         backingScale: CGFloat = 2.0,
         blockPointSize: CGFloat = 7.0
     ) -> CGImage? {
-        guard rect.width > 2, rect.height > 2 else { return nil }
+        guard rect.width > 0, rect.height > 0 else { return nil }
 
         let scale = max(1.0, backingScale)
-        let outW = max(2, Int(round(rect.width * scale)))
-        let outH = max(2, Int(round(rect.height * scale)))
+        let outW = max(1, Int(round(rect.width * scale)))
+        let outH = max(1, Int(round(rect.height * scale)))
         let blockPx = max(4, Int(round(blockPointSize * scale)))
+        let neutralFallback = RGB(r: 0.92, g: 0.92, b: 0.92)
 
-        var leftColors = Array(repeating: (r: CGFloat(0.92), g: CGFloat(0.92), b: CGFloat(0.92)), count: outH)
-        var rightColors = leftColors
-        var topColors = Array(repeating: (r: CGFloat(0.92), g: CGFloat(0.92), b: CGFloat(0.92)), count: outW)
-        var bottomColors = topColors
+        var leftColors = [RGB?](repeating: nil, count: outH)
+        var rightColors = [RGB?](repeating: nil, count: outH)
+        var topColors = [RGB?](repeating: nil, count: outW)
+        var bottomColors = [RGB?](repeating: nil, count: outW)
 
-        if let srcCG = sourceCGImage, sourceViewBounds.width > 2, sourceViewBounds.height > 2 {
+        if let srcCG = sourceCGImage, sourceViewBounds.width > 1, sourceViewBounds.height > 1 {
             let samplePad: CGFloat = 4.0
             let sampleRect = rect.insetBy(dx: -samplePad, dy: -samplePad)
-            let bmpW = max(6, Int(round(sampleRect.width * scale)))
-            let bmpH = max(6, Int(round(sampleRect.height * scale)))
+            let padPx = max(2, Int(round(samplePad * scale)))
+            let bmpW = max(outW + padPx * 2, Int(round(sampleRect.width * scale)))
+            let bmpH = max(outH + padPx * 2, Int(round(sampleRect.height * scale)))
             let cs = CGColorSpace(name: CGColorSpace.sRGB)!
             let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
 
@@ -116,21 +124,30 @@ enum AntiAIRedactor {
                     width: sourceViewBounds.width * scaleX,
                     height: sourceViewBounds.height * scaleY
                 )
-                sampleCtx.interpolationQuality = .medium
+                // Nearest-neighbor without antialiasing prevents subpixel resampling from smearing
+                // interior glyph edge pixels across fractional OCR box boundaries.
+                sampleCtx.setShouldAntialias(false)
+                sampleCtx.interpolationQuality = .none
                 sampleCtx.draw(srcCG, in: drawRect)
 
                 let buf = rawPtr.bindMemory(to: UInt8.self, capacity: bmpW * bmpH * 4)
-                let padX = max(1, Int(round(samplePad * scaleX)))
-                let padY = max(1, Int(round(samplePad * scaleY)))
-                let innerW = max(1, min(bmpW - padX, outW))
-                let innerH = max(1, min(bmpH - padY, outH))
+                let projMinX = (rect.minX - sampleRect.minX) * scaleX
+                let projMaxX = (rect.maxX - sampleRect.minX) * scaleX
+                let projMinY = (rect.minY - sampleRect.minY) * scaleY
+                let projMaxY = (rect.maxY - sampleRect.minY) * scaleY
 
-                // HARD WIPE: physically zero every interior byte before reading exterior border colors.
-                let memTopStart = max(0, bmpH - (padY + innerH))
-                let memTopEnd = min(bmpH, bmpH - padY)
-                if memTopStart < memTopEnd {
+                // Expand the physical zero-wipe by a 1-pixel guard ring on all 4 sides.
+                let wipeMinX = max(0, Int(floor(projMinX)) - 1)
+                let wipeMaxX = min(bmpW, Int(ceil(projMaxX)) + 1)
+                let wipeMinYBottomUp = max(0, Int(floor(projMinY)) - 1)
+                let wipeMaxYBottomUp = min(bmpH, Int(ceil(projMaxY)) + 1)
+
+                // HARD WIPE: physically zero every interior (+ 1px guard ring) byte before reading exterior colors.
+                let memTopStart = max(0, bmpH - wipeMaxYBottomUp)
+                let memTopEnd = min(bmpH, bmpH - wipeMinYBottomUp)
+                if memTopStart < memTopEnd && wipeMinX < wipeMaxX {
                     for memY in memTopStart..<memTopEnd {
-                        for x in padX..<min(bmpW, padX + innerW) {
+                        for x in wipeMinX..<wipeMaxX {
                             let idx = (memY * bmpW + x) * 4
                             buf[idx] = 0
                             buf[idx + 1] = 0
@@ -140,46 +157,78 @@ enum AntiAIRedactor {
                     }
                 }
 
-                func sampleExterior(_ ax: Int, _ ayBottomUp: Int) -> (r: CGFloat, g: CGFloat, b: CGFloat) {
-                    let cx = max(0, min(bmpW - 1, ax))
-                    let cy = max(0, min(bmpH - 1, ayBottomUp))
-                    let memY = (bmpH - 1) - cy
-                    let idx = (memY * bmpW + cx) * 4
-                    return (
-                        CGFloat(buf[idx]) / 255.0,
-                        CGFloat(buf[idx + 1]) / 255.0,
-                        CGFloat(buf[idx + 2]) / 255.0
+                // Restrict sampling strictly to valid in-bounds screen pixels outside the wiped interior
+                // so screen-edge / corner redactions never sample zero-initialized black canvas bytes.
+                let validMinX = max(0, Int(ceil(drawRect.minX)))
+                let validMaxX = min(bmpW, Int(floor(drawRect.maxX)))
+                let validMinY = max(0, Int(ceil(drawRect.minY)))
+                let validMaxY = min(bmpH, Int(floor(drawRect.maxY)))
+
+                func sampleExteriorValid(_ ax: Int, _ ayBottomUp: Int) -> RGB? {
+                    guard ax >= validMinX, ax < validMaxX,
+                          ayBottomUp >= validMinY, ayBottomUp < validMaxY else {
+                        return nil
+                    }
+                    if ax >= wipeMinX && ax < wipeMaxX && ayBottomUp >= wipeMinYBottomUp && ayBottomUp < wipeMaxYBottomUp {
+                        return nil
+                    }
+                    let memY = (bmpH - 1) - ayBottomUp
+                    let idx = (memY * bmpW + ax) * 4
+                    let alpha = buf[idx + 3]
+                    guard alpha > 0 else { return nil }
+                    let invA = 1.0 / CGFloat(alpha)
+                    return RGB(
+                        r: min(1.0, CGFloat(buf[idx]) * invA),
+                        g: min(1.0, CGFloat(buf[idx + 1]) * invA),
+                        b: min(1.0, CGFloat(buf[idx + 2]) * invA)
                     )
                 }
 
-                let nX = max(1, min(padX, 3))
+                let maxRing = 3
                 for row in 0..<outH {
-                    let sy = min(bmpH - 1, padY + row)
-                    var lr: CGFloat = 0, lg: CGFloat = 0, lb: CGFloat = 0
-                    var rr: CGFloat = 0, rg: CGFloat = 0, rb: CGFloat = 0
-                    for d in 1...nX {
-                        let l = sampleExterior(padX - d, sy)
-                        lr += l.r; lg += l.g; lb += l.b
-                        let r = sampleExterior(min(bmpW - 1, padX + innerW - 1 + d), sy)
-                        rr += r.r; rg += r.g; rb += r.b
+                    let rowT = (CGFloat(row) + 0.5) / CGFloat(outH)
+                    let sy = max(0, min(bmpH - 1, Int(floor(projMinY + rowT * (projMaxY - projMinY)))))
+                    var lr: CGFloat = 0, lg: CGFloat = 0, lb: CGFloat = 0, lCount = 0
+                    var rr: CGFloat = 0, rg: CGFloat = 0, rb: CGFloat = 0, rCount = 0
+                    for d in 1...maxRing {
+                        if let l = sampleExteriorValid(wipeMinX - d, sy) {
+                            lr += l.r; lg += l.g; lb += l.b; lCount += 1
+                        }
+                        if let r = sampleExteriorValid(wipeMaxX - 1 + d, sy) {
+                            rr += r.r; rg += r.g; rb += r.b; rCount += 1
+                        }
                     }
-                    leftColors[row] = (lr / CGFloat(nX), lg / CGFloat(nX), lb / CGFloat(nX))
-                    rightColors[row] = (rr / CGFloat(nX), rg / CGFloat(nX), rb / CGFloat(nX))
+                    if lCount > 0 {
+                        let inv = 1.0 / CGFloat(lCount)
+                        leftColors[row] = RGB(r: lr * inv, g: lg * inv, b: lb * inv)
+                    }
+                    if rCount > 0 {
+                        let inv = 1.0 / CGFloat(rCount)
+                        rightColors[row] = RGB(r: rr * inv, g: rg * inv, b: rb * inv)
+                    }
                 }
 
-                let nY = max(1, min(padY, 3))
                 for col in 0..<outW {
-                    let sx = min(bmpW - 1, padX + col)
-                    var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0
-                    var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0
-                    for d in 1...nY {
-                        let t = sampleExterior(sx, min(bmpH - 1, padY + innerH - 1 + d))
-                        tr += t.r; tg += t.g; tb += t.b
-                        let b = sampleExterior(sx, padY - d)
-                        br += b.r; bg += b.g; bb += b.b
+                    let colT = (CGFloat(col) + 0.5) / CGFloat(outW)
+                    let sx = max(0, min(bmpW - 1, Int(floor(projMinX + colT * (projMaxX - projMinX)))))
+                    var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0, tCount = 0
+                    var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, bCount = 0
+                    for d in 1...maxRing {
+                        if let t = sampleExteriorValid(sx, wipeMaxYBottomUp - 1 + d) {
+                            tr += t.r; tg += t.g; tb += t.b; tCount += 1
+                        }
+                        if let b = sampleExteriorValid(sx, wipeMinYBottomUp - d) {
+                            br += b.r; bg += b.g; bb += b.b; bCount += 1
+                        }
                     }
-                    topColors[col] = (tr / CGFloat(nY), tg / CGFloat(nY), tb / CGFloat(nY))
-                    bottomColors[col] = (br / CGFloat(nY), bg / CGFloat(nY), bb / CGFloat(nY))
+                    if tCount > 0 {
+                        let inv = 1.0 / CGFloat(tCount)
+                        topColors[col] = RGB(r: tr * inv, g: tg * inv, b: tb * inv)
+                    }
+                    if bCount > 0 {
+                        let inv = 1.0 / CGFloat(bCount)
+                        bottomColors[col] = RGB(r: br * inv, g: bg * inv, b: bb * inv)
+                    }
                 }
             }
         }
@@ -217,11 +266,43 @@ enum AntiAIRedactor {
                 let tc = topColors[sampleCol]
                 let bc = bottomColors[sampleCol]
 
-                let baseR = ((lc.r + (rc.r - lc.r) * xFrac) + (bc.r + (tc.r - bc.r) * yFrac)) * 0.5
-                let baseG = ((lc.g + (rc.g - lc.g) * xFrac) + (bc.g + (tc.g - bc.g) * yFrac)) * 0.5
-                let baseB = ((lc.b + (rc.b - lc.b) * xFrac) + (bc.b + (tc.b - bc.b) * yFrac)) * 0.5
+                let hColor: RGB?
+                switch (lc, rc) {
+                case let (l?, r?):
+                    hColor = RGB(r: l.r + (r.r - l.r) * xFrac, g: l.g + (r.g - l.g) * xFrac, b: l.b + (r.b - l.b) * xFrac)
+                case let (l?, nil):
+                    hColor = l
+                case let (nil, r?):
+                    hColor = r
+                case (nil, nil):
+                    hColor = nil
+                }
 
-                let lum = 0.2126 * baseR + 0.7152 * baseG + 0.0722 * baseB
+                let vColor: RGB?
+                switch (bc, tc) {
+                case let (b?, t?):
+                    vColor = RGB(r: b.r + (t.r - b.r) * yFrac, g: b.g + (t.g - b.g) * yFrac, b: b.b + (t.b - b.b) * yFrac)
+                case let (b?, nil):
+                    vColor = b
+                case let (nil, t?):
+                    vColor = t
+                case (nil, nil):
+                    vColor = nil
+                }
+
+                let base: RGB
+                switch (hColor, vColor) {
+                case let (h?, v?):
+                    base = RGB(r: (h.r + v.r) * 0.5, g: (h.g + v.g) * 0.5, b: (h.b + v.b) * 0.5)
+                case let (h?, nil):
+                    base = h
+                case let (nil, v?):
+                    base = v
+                case (nil, nil):
+                    base = neutralFallback
+                }
+
+                let lum = 0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b
                 let eIdx = (ty * cols + tx) * 3
                 let uRole = CGFloat(entropy[eIdx]) / 255.0
                 let uMag = CGFloat(entropy[eIdx + 1]) / 255.0
@@ -229,12 +310,12 @@ enum AntiAIRedactor {
 
                 let direction: CGFloat = lum >= 0.48 ? -1.0 : 1.0
                 let delta: CGFloat = (uRole < 0.28)
-                    ? direction * (0.015 + uMag * 0.065)
+                    ? direction * (0.025 + uMag * 0.060)
                     : direction * (0.09 + uMag * 0.30)
 
-                let r8 = UInt8(max(0, min(255, round((baseR + delta + uJitter) * 255.0))))
-                let g8 = UInt8(max(0, min(255, round((baseG + delta + uJitter) * 255.0))))
-                let b8 = UInt8(max(0, min(255, round((baseB + delta + uJitter) * 255.0))))
+                let r8 = UInt8(max(0, min(255, round((base.r + delta + uJitter) * 255.0))))
+                let g8 = UInt8(max(0, min(255, round((base.g + delta + uJitter) * 255.0))))
+                let b8 = UInt8(max(0, min(255, round((base.b + delta + uJitter) * 255.0))))
 
                 for py in pyStart..<pyEnd {
                     let rowBase = py * outW

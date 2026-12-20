@@ -141,23 +141,81 @@ struct CutloAnnotation {
 
         case .redact:
             let r = boundingRect
-            guard r.width > 2, r.height > 2 else { return }
+            guard r.width > 0, r.height > 0 else { return }
             if redactStyle == .solidBlock {
+                // Outward-align to integral device pixels on final/committed draw so fractional edges never anti-alias
+                let targetRect = isLivePreview ? r : Self.pixelOutwardAlignedRect(r, in: ctx)
+                ctx.setShouldAntialias(false)
                 // Force 100% full opacity so underlying pixels cannot be recovered.
                 ctx.setFillColor(color.withAlphaComponent(1.0).cgColor)
-                ctx.fill(r)
-            } else if let cg = bakedRedactionImage {
-                ctx.interpolationQuality = .none
-                ctx.draw(cg, in: r)
-            } else if isLivePreview {
+                ctx.fill(targetRect)
+            } else if isLivePreview && bakedRedactionImage == nil {
                 ctx.setFillColor(NSColor.black.withAlphaComponent(0.32).cgColor)
                 ctx.fill(r)
                 ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.75).cgColor)
                 ctx.setLineWidth(1.2)
                 ctx.setLineDash(phase: 0, lengths: [4, 4])
                 ctx.stroke(r)
+            } else {
+                let targetRect = isLivePreview ? r : Self.pixelOutwardAlignedRect(r, in: ctx)
+                ctx.setShouldAntialias(false)
+                // Always paint a 100% opaque base fill across the entire redaction rect first,
+                // guaranteeing zero underlying pixel bleed-through for narrow strips, fractional edges,
+                // or whenever a baked mosaic image is missing or unusable.
+                ctx.setFillColor(color.withAlphaComponent(1.0).cgColor)
+                ctx.fill(targetRect)
+                if let cg = Self.usableOpaqueRedactionImage(bakedRedactionImage) {
+                    ctx.interpolationQuality = .none
+                    ctx.draw(cg, in: targetRect)
+                }
             }
         }
+    }
+
+    private static func pixelOutwardAlignedRect(_ rect: NSRect, in ctx: CGContext) -> CGRect {
+        let dev = ctx.convertToDeviceSpace(rect).standardized
+        guard dev.width > 0, dev.height > 0 else { return rect }
+        let minX = floor(dev.minX)
+        let minY = floor(dev.minY)
+        let alignedDev = CGRect(
+            x: minX,
+            y: minY,
+            width: max(1.0, ceil(dev.maxX) - minX),
+            height: max(1.0, ceil(dev.maxY) - minY)
+        )
+        return ctx.convertToUserSpace(alignedDev).standardized
+    }
+
+    /// Verifies that a baked redaction bitmap has non-zero dimensions and 100% opaque pixels.
+    private static func usableOpaqueRedactionImage(_ cgImage: CGImage?) -> CGImage? {
+        guard let cgImage, cgImage.width > 0, cgImage.height > 0 else { return nil }
+        switch cgImage.alphaInfo {
+        case .none, .noneSkipLast, .noneSkipFirst:
+            return cgImage
+        default:
+            break
+        }
+        let w = cgImage.width
+        let h = cgImage.height
+        var buf = [UInt8](repeating: 0, count: w * h * 4)
+        guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
+              let checkCtx = CGContext(
+                  data: &buf,
+                  width: w,
+                  height: h,
+                  bitsPerComponent: 8,
+                  bytesPerRow: w * 4,
+                  space: cs,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else {
+            return nil
+        }
+        checkCtx.interpolationQuality = .none
+        checkCtx.draw(cgImage, in: CGRect(x: 0, y: 0, width: w, height: h))
+        for idx in stride(from: 3, to: buf.count, by: 4) where buf[idx] < 255 {
+            return nil
+        }
+        return cgImage
     }
 
     private func drawPolyline(in ctx: CGContext, width: CGFloat, alpha: CGFloat) {

@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/macOS-14.0%2B-0A7AFF?style=flat-square" alt="macOS 14.0+" />
   <img src="https://img.shields.io/badge/Swift-5.10-F05138?style=flat-square" alt="Swift 5.10" />
   <img src="https://img.shields.io/badge/App_Sandbox-Zero_Network-16A34A?style=flat-square" alt="Zero Network Sandbox" />
-  <img src="https://img.shields.io/badge/Size-476_KB-64748B?style=flat-square" alt="476 KB" />
+  <img src="https://img.shields.io/badge/Size-480_KB-64748B?style=flat-square" alt="480 KB" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -25,7 +25,7 @@
 
 **Cutlo** 只把一件事做到极致：**按下快捷键 → 框选或智能贴合窗口区域 → 圈选 / 标记 / 划线 / 物理零信息量打码（支持端侧离线一键识别敏感信息）→ `Enter` 复制或点击 `保存` 输出 1:1 最高原生分辨率无损图像**。
 
-Traditional pixelation and Gaussian blur merely average underlying pixels—modern multimodal models can reconstruct redacted text, phone numbers, and keys with alarming accuracy. **Cutlo** is an ultra-light (`476 KB` DMG / `~840 KB` Universal `.app`) native macOS utility with **zero third-party dependencies** and a **kernel-enforced zero-network App Sandbox**, combining instant screenshot capture with mathematically irreversible (`I(X_interior; Y_output) = 0`) redaction and offline on-device sensitive-text detection.
+Traditional pixelation and Gaussian blur merely average underlying pixels—modern multimodal models can reconstruct redacted text, phone numbers, and keys with alarming accuracy. **Cutlo** is an ultra-light (`480 KB` DMG / `~840 KB` Universal `.app`) native macOS utility with **zero third-party dependencies** and a **kernel-enforced zero-network App Sandbox**, combining instant screenshot capture with mathematically irreversible (`I(X_interior; Y_output) = 0`) redaction and offline on-device sensitive-text detection.
 
 ---
 
@@ -52,7 +52,7 @@ Traditional pixelation and Gaussian blur merely average underlying pixels—mode
 
 ### 方式一：下载预编译 DMG（macOS 14.0+，Apple Silicon & Intel 通用）
 
-1. 前往 [Releases](https://github.com/Kianuni/Cutlo/releases) 下载最新 `Cutlo-1.0.0.dmg`，将 **`Cutlo.app`** 拖入 `/Applications`（应用程序）。
+1. 前往 [Releases](https://github.com/Kianuni/Cutlo/releases) 下载最新 `Cutlo-1.0.1.dmg`，将 **`Cutlo.app`** 拖入 `/Applications`（应用程序）。
 2. 由于开源版本采用无个人开发者追踪信息的脱敏 Ad-hoc 签名，首次打开前在终端执行一次：
    ```bash
    xattr -cr /Applications/Cutlo.app && open /Applications/Cutlo.app

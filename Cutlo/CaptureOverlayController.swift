@@ -405,8 +405,8 @@ final class CaptureOverlayView: NSView, CaptureToolbarDelegate {
                         color: toolbar.selectedColor,
                         strokeWidth: toolbar.thickness.pointWidth
                     )
-                    if tool == .redact && toolbar.redactStyle == .solidBlock && toolbar.selectedColorIndex == 0 {
-                        // Use clean ink black by default for solid redaction unless user picked another dark color
+                    if tool == .redact && (toolbar.redactStyle == .antiAIMosaic || toolbar.selectedColorIndex == 0) {
+                        // Use clean ink black by default for solid redaction and mosaic opaque fallback
                         ann.color = NSColor(srgbRed: 0.08, green: 0.08, blue: 0.10, alpha: 1.0)
                     }
                     activeAnnotation = ann
@@ -607,25 +607,28 @@ final class CaptureOverlayView: NSView, CaptureToolbarDelegate {
 
     private func commitDrawnAnnotation(_ ann: inout CutloAnnotation) {
         switch ann.tool {
-        case .shape, .redact:
+        case .shape:
             guard ann.boundingRect.width >= 3 && ann.boundingRect.height >= 3 else { return }
-            if ann.tool == .redact {
-                // Apply automatic anti-side-channel fringe & asymmetric width padding
-                let padded = AntiAIRedactor.expandForSideChannelProtection(
-                    rect: ann.boundingRect,
-                    within: selectionRect,
-                    isAutoDetected: false
+            annotations.append(ann)
+
+        case .redact:
+            let raw = ann.boundingRect
+            guard (raw.width >= 3 && raw.height >= 1) || (raw.width >= 1 && raw.height >= 3) else { return }
+            // Apply automatic anti-side-channel fringe & asymmetric width padding
+            let padded = AntiAIRedactor.expandForSideChannelProtection(
+                rect: raw,
+                within: selectionRect,
+                isAutoDetected: false
+            )
+            ann.startPoint = NSPoint(x: padded.minX, y: padded.minY)
+            ann.endPoint = NSPoint(x: padded.maxX, y: padded.maxY)
+            if ann.redactStyle == .antiAIMosaic {
+                ann.bakedRedactionImage = AntiAIRedactor.bakeZeroInfoMosaic(
+                    rect: padded,
+                    sourceCGImage: snapshot.cgImage,
+                    sourceViewBounds: bounds,
+                    backingScale: snapshot.backingScale
                 )
-                ann.startPoint = NSPoint(x: padded.minX, y: padded.minY)
-                ann.endPoint = NSPoint(x: padded.maxX, y: padded.maxY)
-                if ann.redactStyle == .antiAIMosaic {
-                    ann.bakedRedactionImage = AntiAIRedactor.bakeZeroInfoMosaic(
-                        rect: padded,
-                        sourceCGImage: snapshot.cgImage,
-                        sourceViewBounds: bounds,
-                        backingScale: snapshot.backingScale
-                    )
-                }
             }
             annotations.append(ann)
 

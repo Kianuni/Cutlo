@@ -181,6 +181,260 @@ final class CutloTests: XCTestCase {
         XCTAssertTrue(AntiAIRedactor.sensitiveRanges(in: benign).isEmpty)
     }
 
+    // MARK: - 5. Subpixel Fractional Boundary, Pure-White Contrast & Screen-Edge Hygiene
+
+    func testFractionalSubpixelBoundaryHasZeroInteriorLeakageAndPureWhiteContrast() throws {
+        let viewBounds = NSRect(x: 0, y: 0, width: 200, height: 120)
+        let scale: CGFloat = 2.0
+        let pxW = Int(viewBounds.width * scale)
+        let pxH = Int(viewBounds.height * scale)
+
+        // Fractional coordinates typical of normalized Apple Vision OCR boxes
+        let fractionalSecretRect = NSRect(x: 60.35, y: 40.25, width: 80.40, height: 39.60)
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        let ctx = try XCTUnwrap(CGContext(
+            data: nil,
+            width: pxW,
+            height: pxH,
+            bitsPerComponent: 8,
+            bytesPerRow: pxW * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+
+        // Pure white (255, 255, 255) exterior
+        ctx.setFillColor(CGColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 1.0))
+        ctx.fill(CGRect(x: 0, y: 0, width: pxW, height: pxH))
+
+        // Fill right up to the exact fractional boundary with saturated neon cyan-magenta
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.setFillColor(CGColor(srgbRed: 1.0, green: 0.0, blue: 0.85, alpha: 1.0))
+        ctx.fill(fractionalSecretRect)
+
+        let sourceCG = try XCTUnwrap(ctx.makeImage())
+        let mosaic = try XCTUnwrap(AntiAIRedactor.bakeZeroInfoMosaic(
+            rect: fractionalSecretRect,
+            sourceCGImage: sourceCG,
+            sourceViewBounds: viewBounds,
+            backingScale: scale
+        ))
+
+        let bytes = try extractRGBABytes(from: mosaic)
+        for idx in stride(from: 0, to: bytes.count, by: 4) {
+            let r = bytes[idx]
+            let g = bytes[idx + 1]
+            let b = bytes[idx + 2]
+            let a = bytes[idx + 3]
+            XCTAssertEqual(r, g, "Fractional OCR boundary leaked interior chroma at byte \(idx)")
+            XCTAssertEqual(g, b, "Fractional OCR boundary leaked interior chroma at byte \(idx)")
+            XCTAssertLessThan(r, 255, "Every tile on pure white must maintain visible contrast (< 255)")
+            XCTAssertEqual(a, 255)
+        }
+    }
+
+    func testScreenEdgeAndCornerRedactionExcludesOutOfBoundsBlackCanvas() throws {
+        let viewBounds = NSRect(x: 0, y: 0, width: 180, height: 120)
+        let scale: CGFloat = 2.0
+        let pxW = Int(viewBounds.width * scale)
+        let pxH = Int(viewBounds.height * scale)
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        let ctx = try XCTUnwrap(CGContext(
+            data: nil,
+            width: pxW,
+            height: pxH,
+            bitsPerComponent: 8,
+            bytesPerRow: pxW * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+
+        // Pure white screen (e.g. menu bar / top-left document corner)
+        ctx.setFillColor(CGColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 1.0))
+        ctx.fill(CGRect(x: 0, y: 0, width: pxW, height: pxH))
+
+        // Flush against top-left screen corner (minX == 0, maxY == 120)
+        let cornerRect = NSRect(x: 0, y: 90, width: 70, height: 30)
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.setFillColor(CGColor(srgbRed: 1.0, green: 0.0, blue: 0.0, alpha: 1.0))
+        ctx.fill(cornerRect)
+
+        let sourceCG = try XCTUnwrap(ctx.makeImage())
+        let mosaic = try XCTUnwrap(AntiAIRedactor.bakeZeroInfoMosaic(
+            rect: cornerRect,
+            sourceCGImage: sourceCG,
+            sourceViewBounds: viewBounds,
+            backingScale: scale
+        ))
+
+        let bytes = try extractRGBABytes(from: mosaic)
+        for idx in stride(from: 0, to: bytes.count, by: 4) {
+            let r = bytes[idx]
+            let g = bytes[idx + 1]
+            let b = bytes[idx + 2]
+            XCTAssertEqual(r, g)
+            XCTAssertEqual(g, b)
+            XCTAssertGreaterThanOrEqual(r, 150, "Out-of-bounds black canvas bled into corner redaction (\(r))")
+            XCTAssertLessThan(r, 255)
+        }
+    }
+
+    // MARK: - 6. Narrow Strips & Missing/Unusable Bake Opaque Fallback
+
+    func testNarrowStripsAndMissingOrTranslucentBakeExportFullyOpaque() throws {
+        let screenBounds = NSRect(x: 0, y: 0, width: 220, height: 180)
+        let scale: CGFloat = 2.0
+        let pxW = Int(screenBounds.width * scale)
+        let pxH = Int(screenBounds.height * scale)
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        let baseCtx = try XCTUnwrap(CGContext(
+            data: nil,
+            width: pxW,
+            height: pxH,
+            bitsPerComponent: 8,
+            bytesPerRow: pxW * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        // Pure neon green (0, 255, 0) background so any unredacted or translucent pixel is unmistakable
+        baseCtx.setFillColor(CGColor(srgbRed: 0.0, green: 1.0, blue: 0.0, alpha: 1.0))
+        baseCtx.fill(CGRect(x: 0, y: 0, width: pxW, height: pxH))
+        let screenCG = try XCTUnwrap(baseCtx.makeImage())
+
+        let selection = NSRect(x: 10, y: 10, width: 200, height: 160)
+        let fallbackInk = NSColor(srgbRed: 0.08, green: 0.08, blue: 0.10, alpha: 0.18) // deliberately low alpha
+
+        // 1) 1.5pt tall horizontal strip (<= old 2pt guard!)
+        let hStripRect = NSRect(x: 20, y: 25, width: 140, height: 1.5)
+        let hStripBake = AntiAIRedactor.bakeZeroInfoMosaic(
+            rect: hStripRect,
+            sourceCGImage: screenCG,
+            sourceViewBounds: screenBounds,
+            backingScale: scale
+        )
+        XCTAssertNotNil(hStripBake, "1.5pt horizontal strip must still produce a valid baked mosaic")
+        let hStripAnn = CutloAnnotation(
+            id: UUID(),
+            batchID: nil,
+            tool: .redact,
+            redactStyle: .antiAIMosaic,
+            startPoint: hStripRect.origin,
+            endPoint: NSPoint(x: hStripRect.maxX, y: hStripRect.maxY),
+            color: fallbackInk,
+            strokeWidth: 0,
+            bakedRedactionImage: hStripBake
+        )
+
+        // 2) 1.5pt wide vertical strip (<= old 2pt guard!)
+        let vStripRect = NSRect(x: 175, y: 25, width: 1.5, height: 120)
+        let vStripBake = AntiAIRedactor.bakeZeroInfoMosaic(
+            rect: vStripRect,
+            sourceCGImage: screenCG,
+            sourceViewBounds: screenBounds,
+            backingScale: scale
+        )
+        XCTAssertNotNil(vStripBake, "1.5pt vertical strip must still produce a valid baked mosaic")
+        let vStripAnn = CutloAnnotation(
+            id: UUID(),
+            batchID: nil,
+            tool: .redact,
+            redactStyle: .antiAIMosaic,
+            startPoint: vStripRect.origin,
+            endPoint: NSPoint(x: vStripRect.maxX, y: vStripRect.maxY),
+            color: fallbackInk,
+            strokeWidth: 0,
+            bakedRedactionImage: vStripBake
+        )
+
+        // 3) Missing-bake mosaic annotation (bakedRedactionImage == nil)
+        let missingBakeRect = NSRect(x: 25, y: 55, width: 90, height: 35)
+        let missingBakeAnn = CutloAnnotation(
+            id: UUID(),
+            batchID: nil,
+            tool: .redact,
+            redactStyle: .antiAIMosaic,
+            startPoint: missingBakeRect.origin,
+            endPoint: NSPoint(x: missingBakeRect.maxX, y: missingBakeRect.maxY),
+            color: fallbackInk,
+            strokeWidth: 0,
+            bakedRedactionImage: nil
+        )
+
+        // 4) Unusable translucent baked image (alpha < 255) — must be rejected in favor of opaque fallback
+        let badCtx = try XCTUnwrap(CGContext(
+            data: nil,
+            width: 16,
+            height: 16,
+            bitsPerComponent: 8,
+            bytesPerRow: 64,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        badCtx.setFillColor(CGColor(srgbRed: 0.2, green: 0.2, blue: 0.2, alpha: 0.3))
+        badCtx.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+        let translucentBake = try XCTUnwrap(badCtx.makeImage())
+
+        let badBakeRect = NSRect(x: 25, y: 105, width: 90, height: 35)
+        let badBakeAnn = CutloAnnotation(
+            id: UUID(),
+            batchID: nil,
+            tool: .redact,
+            redactStyle: .antiAIMosaic,
+            startPoint: badBakeRect.origin,
+            endPoint: NSPoint(x: badBakeRect.maxX, y: badBakeRect.maxY),
+            color: fallbackInk,
+            strokeWidth: 0,
+            bakedRedactionImage: translucentBake
+        )
+
+        let rendered = try XCTUnwrap(CutloImageRenderer.renderFlattened(
+            fullScreenCGImage: screenCG,
+            screenBounds: screenBounds,
+            selectionRect: selection,
+            backingScale: scale,
+            annotations: [hStripAnn, vStripAnn, missingBakeAnn, badBakeAnn]
+        ))
+
+        let decodedRep = try XCTUnwrap(NSBitmapImageRep(data: rendered.pngData))
+        let decodedCG = try XCTUnwrap(decodedRep.cgImage)
+        let outBytes = try extractRGBABytes(from: decodedCG)
+        let outW = decodedCG.width
+        let outH = decodedCG.height
+
+        func assertNoUnderlyingPureGreen(in rectInScreen: NSRect, label: String) {
+            let localMinX = Int(floor((rectInScreen.minX - selection.minX) * scale))
+            let localMaxX = Int(ceil((rectInScreen.maxX - selection.minX) * scale))
+            let localMinYBottom = Int(floor((rectInScreen.minY - selection.minY) * scale))
+            let localMaxYBottom = Int(ceil((rectInScreen.maxY - selection.minY) * scale))
+
+            for by in localMinYBottom..<localMaxYBottom {
+                let memY = (outH - 1) - by
+                for bx in localMinX..<localMaxX {
+                    let idx = (memY * outW + bx) * 4
+                    let r = outBytes[idx]
+                    let g = outBytes[idx + 1]
+                    let b = outBytes[idx + 2]
+                    let a = outBytes[idx + 3]
+                    XCTAssertEqual(a, 255, "\(label) pixel (\(bx),\(by)) was not 100% opaque")
+                    let isUnredactedNeonGreen = (r == 0 && g == 255 && b == 0)
+                    XCTAssertFalse(isUnredactedNeonGreen, "\(label) left underlying pixel unredacted at (\(bx),\(by))")
+                }
+            }
+            // For missing/bad bake fallback, green channel must strictly match opaque fallbackInk (~20/255), zero bleed!
+            if label.contains("fallback") {
+                let midX = (localMinX + localMaxX) / 2
+                let midYBottom = (localMinYBottom + localMaxYBottom) / 2
+                let memY = (outH - 1) - midYBottom
+                let idx = (memY * outW + midX) * 4
+                XCTAssertLessThan(outBytes[idx + 1], 35, "\(label) leaked green through translucent fallback")
+            }
+        }
+
+        assertNoUnderlyingPureGreen(in: hStripRect, label: "1.5pt horizontal strip")
+        assertNoUnderlyingPureGreen(in: vStripRect, label: "1.5pt vertical strip")
+        assertNoUnderlyingPureGreen(in: missingBakeRect, label: "missing-bake fallback")
+        assertNoUnderlyingPureGreen(in: badBakeRect, label: "translucent-bake fallback")
+    }
+
     // MARK: - Helpers
 
     private func extractRGBABytes(from cgImage: CGImage) throws -> [UInt8] {
